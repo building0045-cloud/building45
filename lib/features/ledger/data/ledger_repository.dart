@@ -180,6 +180,39 @@ class LedgerRepository {
     return batch.commit();
   }
 
+  /// Money returned to the building, e.g. by a shop or a technician. It
+  /// adds to the balance; [from] says where it came from.
+  Future<void> addRefund({
+    required String id,
+    required int amount,
+    required String from,
+    required DateTime date,
+    required String byUid,
+    String byName = '',
+  }) {
+    final tx = LedgerTx(
+      id: id,
+      type: TxType.income,
+      amount: amount,
+      date: date,
+      description: 'استرداد من: $from',
+      refundFrom: from,
+      createdBy: byUid,
+      createdByName: byName,
+    );
+    final ref = _tx.doc(id);
+    final batch = _refs.db.batch()
+      ..set(ref, {...tx.toMap(), 'createdAt': FieldValue.serverTimestamp()});
+    _refs.addAudit(
+      batch,
+      by: byUid,
+      action: 'refund.add',
+      target: ref.path,
+      summary: '${tx.title} (${formatEgp(amount)})',
+    );
+    return batch.commit();
+  }
+
   /// An apartment's contribution to a project. One entry per apartment and
   /// project, so a contribution cannot be counted twice.
   Future<void> recordProjectPayment({

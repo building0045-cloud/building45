@@ -178,6 +178,26 @@ void main() {
     expect(back.createdByName, 'وائل');
   });
 
+  test('a refund adds to the balance and keeps where it came from', () {
+    final refund = LedgerTx(
+      id: 'r1',
+      type: TxType.income,
+      amount: 5000,
+      date: DateTime(2026, 11, 10),
+      refundFrom: 'محل الأدوات',
+    );
+    final back = LedgerTx.fromMap('r1', {...refund.toMap(), 'date': null});
+
+    expect(back.refundFrom, 'محل الأدوات');
+    expect(back.isRefund, isTrue);
+    expect(back.typeLabel, 'استرداد');
+
+    final state = LedgerLoaded([_tx('e', TxType.expense, 25000), refund]);
+    expect(state.balance, -20000);
+    expect(state.incomeIn('2026-11'), 5000);
+    expect(state.expensesIn('2026-11'), 25000);
+  });
+
   group('period filter', () {
     final state = LedgerLoaded([
       _tx('o', TxType.opening, 850000),

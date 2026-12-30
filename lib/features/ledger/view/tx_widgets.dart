@@ -80,7 +80,7 @@ class TxTile extends StatelessWidget {
       subtitle: Text(
         [
           formatDate(tx.date),
-          tx.type.label,
+          tx.typeLabel,
           if (tx.createdByName.isNotEmpty) 'بواسطة ${tx.createdByName}',
           if (tx.voided) 'ملغاة',
         ].join(' · '),
@@ -138,7 +138,7 @@ Future<void> showTxActions(BuildContext context, LedgerTx tx) async {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             subtitle: Text(
-              '${tx.type.label} · ${formatDate(tx.date)}${tx.voided ? ' · ملغاة' : ''}',
+              '${tx.typeLabel} · ${formatDate(tx.date)}${tx.voided ? ' · ملغاة' : ''}',
             ),
             trailing: Text(
               formatEgp(tx.amount),

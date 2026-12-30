@@ -9,6 +9,7 @@ import '../../apartments/cubit/apartments_cubit.dart';
 import '../../apartments/data/apartment.dart';
 import '../../ledger/cubit/ledger_cubit.dart';
 import '../../ledger/view/add_expense_sheet.dart';
+import '../../ledger/view/add_refund_sheet.dart';
 import '../../ledger/view/tx_widgets.dart';
 import '../../sheet_import/data/import_item.dart';
 import '../../subscriptions/data/arrears.dart';
@@ -94,6 +95,12 @@ class _DashboardPageState extends State<DashboardPage> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => showAddRefund(context),
+              icon: const Icon(Icons.undo),
+              label: const Text('استرداد مبلغ'),
             ),
             const SizedBox(height: 16),
             ArrearsBuilder(

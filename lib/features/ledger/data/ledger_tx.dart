@@ -72,6 +72,7 @@ class LedgerTx extends Equatable {
     this.payerName = '',
     this.payerKind = '',
     this.projectId,
+    this.refundFrom = '',
     this.voided = false,
     this.createdBy = '',
     this.createdByName = '',
@@ -98,6 +99,7 @@ class LedgerTx extends Equatable {
       payerName: m['payerName'] as String? ?? '',
       payerKind: m['payerKind'] as String? ?? '',
       projectId: m['projectId'] as String?,
+      refundFrom: m['refundFrom'] as String? ?? '',
       voided: m['voided'] as bool? ?? false,
       createdBy: m['createdBy'] as String? ?? '',
       createdByName: m['createdByName'] as String? ?? '',
@@ -124,6 +126,10 @@ class LedgerTx extends Equatable {
   /// Project a contribution belongs to.
   final String? projectId;
 
+  /// Where refunded money came from. Set only on refunds, which are stored
+  /// as [TxType.income] and add to the balance.
+  final String refundFrom;
+
   /// Cancelled entries stay in the log but do not count.
   final bool voided;
 
@@ -134,6 +140,10 @@ class LedgerTx extends Equatable {
 
   bool get isOutgoing => type == TxType.expense;
 
+  bool get isRefund => type == TxType.income && refundFrom.isNotEmpty;
+
+  String get typeLabel => isRefund ? 'استرداد' : type.label;
+
   List<String> get periods => [for (final a in allocations) a.period];
 
   /// Effect on the balance.
@@ -143,7 +153,7 @@ class LedgerTx extends Equatable {
     TxType.opening => Icons.account_balance_wallet_outlined,
     TxType.subscription =>
       allocations.length > 1 ? Icons.date_range_outlined : Icons.home_outlined,
-    TxType.income => Icons.south_west,
+    TxType.income => isRefund ? Icons.undo : Icons.south_west,
     TxType.project => Icons.savings_outlined,
     TxType.expense => category?.icon ?? Icons.north_east,
   };
@@ -165,6 +175,7 @@ class LedgerTx extends Equatable {
       'payerKind': payerKind,
     },
     if (projectId != null) 'projectId': projectId,
+    if (refundFrom.isNotEmpty) 'refundFrom': refundFrom,
     'voided': voided,
     'createdBy': createdBy,
     'createdByName': createdByName,
@@ -182,6 +193,7 @@ class LedgerTx extends Equatable {
     allocations,
     payerName,
     payerKind,
+    refundFrom,
     voided,
   ];
 }

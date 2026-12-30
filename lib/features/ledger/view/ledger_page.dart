@@ -6,6 +6,7 @@ import '../../../core/periods.dart';
 import '../cubit/ledger_cubit.dart';
 import '../data/ledger_tx.dart';
 import 'add_expense_sheet.dart';
+import 'add_refund_sheet.dart';
 import 'tx_widgets.dart';
 
 enum _Filter { all, income, expense }
@@ -46,7 +47,16 @@ class _LedgerPageState extends State<LedgerPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('سجل الحركات')),
+      appBar: AppBar(
+        title: const Text('سجل الحركات'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => showAddRefund(context),
+            icon: const Icon(Icons.undo),
+            label: const Text('استرداد'),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: expenseActionColor,
         foregroundColor: Colors.white,
